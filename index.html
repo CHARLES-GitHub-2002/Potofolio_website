@@ -222,20 +222,26 @@ const dot=(p,col,r=10)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}
 const box=(b,col)=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="${col}1f" stroke="${col}" stroke-width="7"/>`;
 // position along a list of points, for the moving cursor
 const along=(L,k)=>{const f=k*(L.length-1),i=Math.min(L.length-2,Math.floor(f)),u=f-i;return[0,1].map(j=>L[i][j]+(L[i+1][j]-L[i][j])*u)};
+// The 3D box is measured from the points, so it always fits them. Everything turns around the middle of that box
+const lo=[0,1,2].map(j=>pts.reduce((v,q)=>Math.min(v,q[j]),1e9)-6),hi=[0,1,2].map(j=>pts.reduce((v,q)=>Math.max(v,q[j]),-1e9)+6),mid=lo.map((v,j)=>(v+hi[j])/2),half=lo.map((v,j)=>(hi[j]-v)/2),CAM=2400,TURN=.42;
+// Part of the 800 by 1000 canvas that can be seen between the Pause button and the tabs
+const room=()=>{const u=800/(shot.clientWidth||800),cut=Math.max(0,(1000-shot.clientHeight*u)/2);return[cut+62*u,1000-cut-62*u]};
 function cloud(t){
- c.clearRect(0,0,800,1000);const a=still?.35:Math.sin(t*Math.PI*2)*.42,ca=Math.cos(a),sa=Math.sin(a),show=still?1:cl(t/.18);
- const pr=(x,y,z)=>{const X=x*ca+z*sa,Z=z*ca-x*sa,k=1150/(1150-Z);return[400+X*k*.76,455+y*k*.76,k]};
+ c.clearRect(0,0,800,1000);const a=still?.35:Math.sin(t*Math.PI*2)*TURN,ca=Math.cos(a),sa=Math.sin(a),show=still?1:cl(t/.18),[y0,y1]=room();
+ const near=CAM/(CAM-half[2]*Math.cos(TURN)-half[0]*Math.sin(TURN)),S=Math.min((y1-y0)/2/(half[1]*near),375/(half[0]*Math.cos(TURN)+half[2]*Math.sin(TURN)));
+ const pr=(x,y,z)=>{x-=mid[0];y-=mid[1];z-=mid[2];const X=x*ca+z*sa,k=CAM/(CAM-z*ca+x*sa);return[400+X*k*S,(y0+y1)/2+y*k*S,k]};
+ const v=[];for(const z of[lo[2],hi[2]])for(const[x,y]of[[lo[0],lo[1]],[hi[0],lo[1]],[hi[0],hi[1]],[lo[0],hi[1]]])v.push(pr(x,y,z));
+ const edges=(E,w,o)=>{c.globalAlpha=o;c.strokeStyle=CY;c.lineWidth=w;c.lineJoin=c.lineCap='round';c.beginPath();for(const[f,g]of E){c.moveTo(v[f][0],v[f][1]);c.lineTo(v[g][0],v[g][1])}c.stroke();c.globalAlpha=1};
+ if(show===1)edges([[0,1],[1,2],[2,3],[3,0]],3,.45);
  const n=Math.floor(pts.length*show);
- for(let i=0;i<n;i++){const q=pts[(i*1871)%pts.length],r=pr(q[0],q[1],q[2]);c.fillStyle=q[3];const z=q[1]<-100?3.6:5;c.fillRect(r[0],r[1],z*r[2],z*r[2])}
- if(show<1)return;
- const v=[];for(const z of[-165,195])for(const[x,y]of[[-385,-455],[365,-455],[365,440],[-385,440]])v.push(pr(x,y,z));
- c.strokeStyle=CY;c.lineWidth=4;c.beginPath();for(let i=0;i<4;i++)for(const[f,g]of[[i,(i+1)%4],[i+4,(i+1)%4+4],[i,i+4]]){c.moveTo(v[f][0],v[f][1]);c.lineTo(v[g][0],v[g][1])}c.stroke()}
+ for(let i=0;i<n;i++){const q=pts[(i*1871)%pts.length],r=pr(q[0],q[1],q[2]);c.fillStyle=q[3];const z=(q[1]<-100?4.6:6.4)*S;c.fillRect(r[0]-z/2,r[1]-z/2,z*r[2],z*r[2])}
+ if(show===1)edges([[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],4,1)}
 function draw(m,t){
- const k=ease(cl(t/.6)),done=t>=.6;img.style.opacity=m===3?.06:1;cv.style.display=m===3?'block':'none';let h='';
+ const k=ease(cl(t/.6)),done=t>=.6;img.style.opacity=m===3?0:1;cv.style.display=m===3?'block':'none';let h='';
  if(m===0){const b=[F[0],F[1],F[2]*k,F[3]*k];h=box(b,CY)+(done?tag(F[0]-3,F[1],'data annotator',CY):cur(b[0]+b[2],b[1]+b[3]))}
  if(m===1){const n=Math.floor(k*(poly.length-1))+1,p=along(poly,k),L=poly.slice(0,n);h=`<polygon points="${[...L,...(done?[]:[p])].join(' ')}" fill="${done?CY+'55':CY+'22'}" stroke="${CY}" stroke-width="6"/>`+L.map(q=>dot(q,'#eaf1ff')).join('')+(done?tag(150,800,'shirt',CY):cur(...p))}
  if(m===2){const n=Math.floor(k*(kp.length-1))+1,p=along(kp,k);h=bones.filter(b=>b[1]<n).map(b=>`<path d="M${kp[b[0]]}L${kp[b[1]]}" stroke="${CY}" stroke-width="7"/>`).join('')+kp.slice(0,n).map((q,i)=>dot(q,i<4?'#ffd84d':RD,13)).join('')+(done?tag(40,150,'pose keypoints',CY):cur(...p))}
- if(m===3){cloud(t);h=tag(40,60,'3D point cloud',CY)}
+ if(m===3){cloud(t);h=tag(40,60+Math.max(0,(1250-shot.clientHeight*1000/(shot.clientWidth||1000))/2),'3D point cloud',CY)}
  if(m===4){const y=1130*k,ok=v=>done||y>v,fc=ok(300)?GR:RD,pc=ok(850)?GR:RD;h=`<polygon points="${poly.join(' ')}" fill="${pc}33" stroke="${pc}" stroke-width="6"/>`+box(ok(300)?F:[F[0]-46,F[1]-30,F[2]+110,F[3]+80],fc)+(ok(300)?tag(F[0]-3,F[1],'tight, approved',GR):tag(F[0]-49,F[1]-8,'loose box',RD))+(ok(850)?tag(120,800,'approved',GR):'')+(done?'':`<rect y="${y-70}" width="1000" height="70" fill="${GR}22"/><path d="M0 ${y}H1000" stroke="${GR}" stroke-width="6"/>`)}
  ov.innerHTML=h}
 let m=0,t=still?1:0,last=0,end=false,play=!still,seen=true;
