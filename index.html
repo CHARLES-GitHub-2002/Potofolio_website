@@ -102,19 +102,23 @@ header .btn{padding:8px 16px;min-height:44px}
 </div></section>
 
 <style>
-.offers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .offers article{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:14px}
-.offers article:first-child{background:#0d3a5c;border-color:var(--acc)}.offers h3{font-size:23px}.offers ul{margin:0;padding-left:20px;display:grid;gap:6px}.offers b{color:var(--acc)}.offers .btn{margin-top:auto}
+.offers article{border-top:3px solid var(--acc)}.offers h3{font-size:23px}.offers .btn{margin-top:auto}
+.free{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin-top:28px;padding:22px;background:#0d3a5c;border-radius:8px}.free p{font-size:19px}
 @media(max-width:1060px){.offers{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.offers{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="services"><div class="in">
  <div class="head"><h2>What I can do for you</h2></div>
  <div class="offers">
-  <article><h3>Sample QA report</h3><b>Free, up to 20 frames</b><p>See how I work on your own data.</p><ul><li>Errors listed frame by frame</li><li>Error types counted</li><li>No commitment after</li></ul><button class="btn on" data-size="Sample QA report">Request a free report</button></article>
-  <article><h3>500-frame audit</h3><b>Fixed quote</b><p>For labels you have but do not fully trust.</p><ul><li>Breakdown of error types</li><li>Class balance</li><li>Gaps in your guideline</li></ul><button class="btn " data-size="500-frame audit">Ask for an audit</button></article>
-  <article><h3>Guideline setup</h3><b>Fixed quote</b><p>For teams about to start labeling.</p><ul><li>Class list and definitions</li><li>Rules for edge cases</li><li>Right and wrong examples</li></ul><button class="btn " data-size="Guideline setup">Plan my guideline</button></article>
-  <article><h3>Annotation and QA</h3><b>Quoted by volume</b><p>For new datasets, or ongoing review.</p><ul><li>2D, video, keypoints, LiDAR or text</li><li>Delivered in your format</li><li>Reviewed before handoff</li></ul><button class="btn " data-size="Annotation and QA">Discuss a project</button></article>
+  <article><h3>AI data annotation</h3><p>Images, video and text labeled to your guideline and delivered in your format.</p><button class="btn" data-size="AI data annotation">Ask about this</button></article>
+  <article><h3>Computer vision labeling</h3><p>Boxes, polygons, keypoints and segmentation, with care for hidden and overlapping objects.</p><button class="btn" data-size="Computer vision labeling">Ask about this</button></article>
+  <article><h3>Video object tracking</h3><p>Each object keeps the right label from frame to frame, through fast motion and overlaps.</p><button class="btn" data-size="Video object tracking">Ask about this</button></article>
+  <article><h3>LiDAR 3D point clouds</h3><p>3D cuboids and object tracking in point-cloud scenes, for self-driving data.</p><button class="btn" data-size="LiDAR 3D point clouds">Ask about this</button></article>
+  <article><h3>Annotation QA</h3><p>Sampling, multi-pass reviews and audits of labels you already have, and fixes for gaps in your guideline.</p><button class="btn" data-size="Annotation QA">Ask about this</button></article>
+  <article><h3>AI training data evaluation</h3><p>Chatbot and LLM answers reviewed, and video quality ranked, against your criteria.</p><button class="btn" data-size="AI training data evaluation">Ask about this</button></article>
  </div>
+ <div class="free"><p><b>Not sure yet?</b> I will check up to 20 of your frames for free.</p><button class="btn on" data-size="Sample QA report">Request a free QA report</button></div>
 </div></section>
 
 
@@ -184,7 +188,7 @@ footer{background:var(--panel);color:var(--soft);padding:20px max(5vw,16px);bord
  <form id="form" action="https://formspree.io/f/xyzlnplj" method="POST">
   <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
   <label for="f-mail">Email<input id="f-mail" type="email" name="email" autocomplete="email" required></label>
-  <label for="f-size">What are you looking for?<select id="f-size" name="request"><option>Sample QA report</option><option>Paid pilot, 50 to 200 images</option><option>500-frame audit</option><option>Guideline setup</option><option>Annotation and QA</option><option>Hiring for a role</option></select></label>
+  <label for="f-size">What are you looking for?<select id="f-size" name="request"><option>Sample QA report</option><option>AI data annotation</option><option>Computer vision labeling</option><option>Video object tracking</option><option>LiDAR 3D point clouds</option><option>Annotation QA</option><option>AI training data evaluation</option><option>Paid pilot, 50 to 200 images</option><option>Hiring for a role</option></select></label>
   <label for="f-msg">What is the data, how much, and by when?<textarea id="f-msg" name="message" rows="5" required></textarea></label>
   <button class="btn on" id="send">Send message</button><p id="sent" role="status"></p>
  </form>
