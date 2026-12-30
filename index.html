@@ -48,7 +48,7 @@ header .btn{padding:8px 16px;min-height:44px}
 .modes [aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 @media(max-width:640px){.hero .in{grid-template-columns:minmax(0,1fr)}.say{padding-bottom:0}.shot{aspect-ratio:1/1.1}}
 </style>
-<header><nav class="in" aria-label="Main"><b>Charles Munyua</b><a href="#cases">Case studies</a><a href="#services">Services</a><a href="#trust">How I work</a><a href="#work">Experience</a><a class="btn on" href="#contact">Hire me</a></nav></header>
+<header><nav class="in" aria-label="Main"><b>Charles Munyua</b><a href="#cases">Case studies</a><a href="#services">Services</a><a href="#trust">How I work</a><a href="#work">Experience</a><a id="hire-btn" class="btn on" href="#contact">Hire me</a></nav></header>
 <main>
 <section class="band hero"><div class="in">
  <div class="say">
@@ -243,6 +243,41 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('charlesmuny
 $('form').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;$('send').disabled=true;$('sent').textContent='Sending…';
  try{const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});if(!r.ok)throw 0;f.reset();$('sent').textContent='Thank you. Your message was sent.'}
  catch{$('sent').textContent='That did not send. Please email charlesmunyua001@gmail.com instead.'}$('send').disabled=false});
+}
+</script>
+<style>
+#hire{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:26px;border:1px solid var(--acc);border-radius:10px;background:var(--panel);color:var(--ink)}
+#hire::backdrop{background:#04070fcc}
+#hire .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px}#hire h2{font-size:28px}
+#hire .x{min-height:44px;padding:8px 14px;font-size:15px}#hire form{margin-top:18px}
+#hire textarea{resize:vertical}#hire .trap{position:absolute;left:-9999px}
+#q-sent:empty{display:none}
+.or{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px}.or .btn{min-height:46px}
+</style>
+<dialog id="hire" aria-labelledby="q-h">
+ <div class="top"><h2 id="q-h">Hire Charles</h2><button class="btn x" type="button" id="q-x">Close</button></div>
+ <p>Leave your email and I will write back to you.</p>
+ <form id="q-form" action="https://formspree.io/f/xyzlnplj" method="POST">
+  <input type="hidden" name="_subject" value="Quick hire request from your portfolio"><input type="hidden" name="request" value="Quick hire">
+  <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label for="q-mail">Your email<input id="q-mail" type="email" name="email" autocomplete="email" required autofocus></label>
+  <label for="q-msg">Message, ready to send<textarea id="q-msg" name="message" rows="3" required>Hi Charles, I would like to hire you. Please contact me so we can discuss the details.</textarea></label>
+  <button class="btn on" id="q-send">Send</button><p id="q-sent" role="status"></p>
+ </form>
+ <div class="or"><a class="btn" id="q-app" href="mailto:charlesmunyua001@gmail.com">Open in my email app</a><a class="btn" href="https://www.linkedin.com/in/charlesmunyua/" target="_blank" rel="noopener">Message on LinkedIn</a><button class="btn" type="button" id="q-more">Add more details</button></div>
+</dialog>
+<script>
+{
+// Quick hire pop-up. Without JavaScript the button still goes to the full form
+const $=i=>document.getElementById(i),d=$('hire');
+$('hire-btn').onclick=e=>{if(!d.showModal)return;e.preventDefault();$('q-sent').textContent='';d.showModal()};
+$('q-x').onclick=()=>d.close();
+d.addEventListener('mousedown',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()});
+$('q-app').onclick=()=>{$('q-app').href='mailto:charlesmunyua001@gmail.com?subject='+encodeURIComponent('I would like to hire you')+'&body='+encodeURIComponent($('q-msg').value)};
+$('q-more').onclick=()=>{if($('q-mail').value)$('f-mail').value=$('q-mail').value;d.close();$('contact').scrollIntoView();$('f-name').focus({preventScroll:true})};
+$('q-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;$('q-send').disabled=true;$('q-sent').textContent='Sending…';
+ try{const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});if(!r.ok)throw 0;f.reset();$('q-sent').textContent='Thank you. Your message was sent, and I will reply by email.'}
+ catch{$('q-sent').textContent='That did not send. Please use the email app button below instead.'}$('q-send').disabled=false});
 }
 </script>
 <script type="module">/* Keeps a half-written message if the preview reloads; does nothing on a normal website */
